@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/d300-core", "crates/d300-app"]
+resolver = "2"
+
+[workspace.package]
+license = "PolyForm-Noncommercial-1.0.0"
+authors = ["Filip Garbicz <filip.garbicz@gmail.com>"]
+repository = "https://github.com/fgarbicz/tecan_d300e_craft"

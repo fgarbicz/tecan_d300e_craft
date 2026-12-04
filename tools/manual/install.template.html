@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing D300 Craft</title>
+<!-- Source of tecan-d300-craft-install.pdf (built by tools/manual/build_install.mjs). {{VERSION}} comes from
+     crates/d300-app/tauri.conf.json. Keep in step with the Install section of README.md. -->
+<style>
+:root{--bg:#fff;--ink:#16202e;--muted:#5d6b7e;--line:#d9e0e8;--accent:#1f6feb;--hi:#ff7a1a;--soft:#f1f5fa}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6ebf2;--muted:#9aa6b6;--line:#2c3644;--accent:#6aa6ff;--soft:#1b2430;--bg:#11161d}}
+@page{size:A4;margin:15mm 15mm 17mm}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:10.5pt/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.doc{max-width:860px;margin:0 auto;padding:24px 16px}
+@media print{.doc{max-width:none;padding:0}}
+h1{font-size:22pt;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:15pt;margin:22px 0 8px;padding-top:6px;border-top:2px solid var(--ink);break-after:avoid}
+h3{font-size:11.5pt;margin:14px 0 4px;break-after:avoid}
+p,li{orphans:3;widows:3}
+ol,ul{padding-left:20px;margin:4px 0 8px}
+li{margin:3px 0}
+code{font:9.3pt/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:4px;word-break:break-all}
+pre{font:9pt/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:8px 11px;border-radius:7px;white-space:pre-wrap;word-break:break-all;margin:6px 0 8px}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.6pt}
+th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:650;background:var(--soft)}
+table.files td:nth-child(1){width:24%}table.files td:nth-child(2){width:44%}table.files td:nth-child(2) code{word-break:normal;white-space:nowrap;font-size:8.6pt}
+.kicker{color:var(--accent);font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:9.5pt}
+.lead{color:var(--muted);margin:2px 0 10px}
+.callout{border-left:4px solid var(--accent);background:var(--soft);padding:7px 11px;border-radius:0 7px 7px 0;margin:8px 0;break-inside:avoid}
+.callout.warn{border-color:var(--hi)}
+.os{break-inside:auto}
+.muted{color:var(--muted)}
+.pagebreak{break-before:page}
+</style>
+</head>
+<body><div class="doc">
+
+<div class="kicker">Tecan D300 Craft {{VERSION}}</div>
+<h1>How to install</h1>
+<p class="lead">Windows · Mac · Linux — {{DATE}}. Craft designs Tecan D300e protocols on any computer; it does not
+control the D300e. The full user manual is <code>tecan-d300-craft-manual.pdf</code>.</p>
+
+<h2>Which file do I need?</h2>
+<table class="files">
+  <tr><th>Computer</th><th>File</th><th>Notes</th></tr>
+  <tr><td><b>Windows 10 / 11</b> (64-bit)</td><td><code>Tecan.D300.Craft_{{VERSION}}_x64-setup.exe</code></td><td>Recommended. Installs for your user only, no administrator password.</td></tr>
+  <tr><td></td><td><code>Tecan.D300.Craft_{{VERSION}}_x64_en-US.msi</code></td><td>For IT departments and managed installs.</td></tr>
+  <tr><td><b>Mac</b> with Apple silicon (M1 and later)</td><td>Folder <code>Mac app (unlocked)</code>, if your copy has it</td><td>Easiest: drag the app to Applications, no security prompt.</td></tr>
+  <tr><td></td><td><code>Tecan.D300.Craft_{{VERSION}}_aarch64.dmg</code></td><td>The standard Mac installer.</td></tr>
+  <tr><td><b>Linux</b> — Ubuntu, Debian</td><td><code>Tecan.D300.Craft_{{VERSION}}_amd64.deb</code></td><td>Recommended on Ubuntu.</td></tr>
+  <tr><td>Linux — Fedora, RHEL</td><td><code>Tecan.D300.Craft-{{VERSION}}-1.x86_64.rpm</code></td><td></td></tr>
+  <tr><td>Linux — any distribution</td><td><code>Tecan.D300.Craft_{{VERSION}}_amd64.AppImage</code></td><td>Runs without installing.</td></tr>
+</table>
+<p class="muted">Intel Macs and 32-bit Windows have no build. Not sure which Mac you have? Apple menu → <b>About This Mac</b>:
+"Chip: Apple M…" means Apple silicon.</p>
+
+<h2>Windows</h2>
+<ol>
+  <li>Double-click <code>Tecan.D300.Craft_{{VERSION}}_x64-setup.exe</code>.</li>
+  <li>If Windows shows <b>"Windows protected your PC"</b> (SmartScreen): click <b>More info</b>, then <b>Run anyway</b>.
+    The installer is not code-signed yet; that is why Windows asks.</li>
+  <li>Click <b>Next → Next → Finish</b>. Untick <i>Create desktop shortcut</i> if you don't want one.</li>
+  <li>Start <b>Tecan D300 Craft</b> from the Start menu.</li>
+</ol>
+<p>Craft uses Microsoft Edge WebView2, which Windows 10 and 11 already have; the installer adds it if it is missing
+(that needs an internet connection). <b>To update</b>, run the newer installer over the old one.
+<b>To remove:</b> <i>Settings → Apps → Installed apps → Tecan D300 Craft → Uninstall</i>.</p>
+<div class="callout"><b>Managed PCs:</b> if you may not install software, ask IT to deploy the <code>.msi</code>
+(e.g. <code>msiexec /i Tecan.D300.Craft_{{VERSION}}_x64_en-US.msi /qn</code>).</div>
+
+<h2>Mac (Apple silicon)</h2>
+<h3>A. From the "Mac app (unlocked)" folder — no security prompt</h3>
+<ol>
+  <li>Open the folder <code>Mac app (unlocked)</code> on the USB drive.</li>
+  <li>Drag <b>Tecan D300 Craft</b> into <b>Applications</b> (replace the old version if asked).</li>
+  <li>Double-click it in Applications. It opens straight away.</li>
+</ol>
+<p class="muted">This works because the copy has no "downloaded from the internet" flag, and copying it from a drive
+does not add one. If the app reaches the Mac by download, AirDrop, email or a cloud folder, the flag comes back:
+then follow B, step 3.</p>
+
+<h3>B. From the <code>.dmg</code></h3>
+<ol>
+  <li>Double-click <code>Tecan.D300.Craft_{{VERSION}}_aarch64.dmg</code> and drag <b>Tecan D300 Craft</b> into <b>Applications</b>.
+    Then eject the disk image.</li>
+  <li>Double-click the app in Applications.</li>
+  <li>If macOS says <b>"Apple could not verify 'Tecan D300 Craft' is free of malware"</b>: click <b>Done</b>
+    (not <i>Move to Trash</i>). Open <b>System Settings → Privacy &amp; Security</b>, scroll down to <b>Security</b>, and
+    next to <i>"Tecan D300 Craft" was blocked</i> click <b>Open Anyway</b>. Enter your password and click
+    <b>Open Anyway</b> again. You only do this once.</li>
+  <li>After that, open it like any other app.</li>
+</ol>
+<div class="callout warn"><b>"Tecan D300 Craft is damaged and can't be opened"</b>, or no <i>Open Anyway</i> button?
+Open <b>Terminal</b> (Applications → Utilities), paste this line and press Return, then open the app again:
+<pre>xattr -dr com.apple.quarantine "/Applications/Tecan D300 Craft.app"</pre>
+It only removes the "downloaded from the internet" flag from this one app.</div>
+<p class="muted">Why the prompt: the app is signed but not notarized by Apple. Since macOS 15 (Sequoia), right-click → Open
+no longer skips this check. <b>To remove:</b> drag the app from Applications to the Trash.</p>
+
+<h2>Linux (64-bit Intel/AMD)</h2>
+<h3>Ubuntu, Debian (.deb)</h3>
+<pre>sudo apt install ./Tecan.D300.Craft_{{VERSION}}_amd64.deb</pre>
+<p>Start <b>Tecan D300 Craft</b> from the applications menu, or run <code>d300-designer</code> in a terminal.
+To remove: <code>sudo apt remove tecan-d300-craft</code>.</p>
+<h3>Fedora, RHEL (.rpm)</h3>
+<pre>sudo dnf install ./Tecan.D300.Craft-{{VERSION}}-1.x86_64.rpm</pre>
+<h3>Any distribution (.AppImage, no installation)</h3>
+<pre>chmod +x Tecan.D300.Craft_{{VERSION}}_amd64.AppImage
+./Tecan.D300.Craft_{{VERSION}}_amd64.AppImage</pre>
+<p>On Ubuntu 24.04 and newer the AppImage also needs <code>sudo apt install libfuse2t64</code> (or use the <code>.deb</code>).
+Craft needs WebKitGTK 4.1, which current desktop distributions include.</p>
+
+<h2>After installing</h2>
+<ul>
+  <li><b>Learn it:</b> the video tour <code>tecan-d300-craft-tour.mp4</code> (4 min) and the user manual
+    <code>tecan-d300-craft-manual.pdf</code> follow one experiment from start to finish.</li>
+  <li><b>Files:</b> Craft saves the protocol (<code>.tdd</code>, opened by D300e Control) and, next to it, the experiment
+    (<code>.craft.json</code>: cell lines, roles, results). Keep both together.</li>
+  <li><b>Updates:</b> new versions are on the project's GitHub <i>Releases</i> page; install them over the old one.</li>
+</ul>
+<div class="callout warn">Always open the protocol in D300e Control and check it before dispensing.</div>
+
+</div></body></html>
