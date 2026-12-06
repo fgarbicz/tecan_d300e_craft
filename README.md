@@ -291,20 +291,16 @@ Copyright (c) 2026 Filip Garbicz. Tecan D300 Craft is licensed under the
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
 — see [LICENSE](LICENSE) for the full text, which governs.
 
-**Noncommercial use is free.** That includes use by any charitable organization,
-educational institution, public research organization, public safety or health
-organization, environmental protection organization or government institution,
-whatever the source of its funding — industry-funded work at a university or
-public research institute included. Such use needs no payment, no registration
-and no further permission. Personal study and hobby projects with no anticipated
-commercial application are covered too.
+**Free for non-profit use.** Non-profit organizations, universities, academic
+research groups, hospitals, government institutions and public research institutes
+may use Craft at no cost, with no registration and no further permission needed —
+regardless of their funding source.
 
-**Commercial use needs a separate licence**, agreed case by case. If you want to
-use Craft for anything the licence does not permit — typically inside a product
-or service that is sold, or to provide services for a fee — email Filip Garbicz
-at <filip.garbicz@gmail.com> describing the intended use. These are
-source-available terms, not an OSI-approved open-source licence. This paragraph
-is a summary; [LICENSE](LICENSE) decides what is permitted.
+**Commercial use requires a licence**, agreed case by case. If you work at a
+for-profit company or are building a product or service for sale, email Filip
+Garbicz at <filip.garbicz@gmail.com> describing the intended use. The governing
+text is [LICENSE](LICENSE) (PolyForm Noncommercial 1.0.0); this paragraph is a
+plain-language summary.
 
 Craft is independent of Tecan; "Tecan" and "D300e" name the instrument it targets
 and imply no affiliation or endorsement.

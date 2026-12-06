@@ -36,7 +36,7 @@
     "targets": "all",
     "category": "public.app-category.education",
     "shortDescription": "Tecan D300e protocol and experiment designer",
-    "copyright": "Required Notice: Copyright (c) 2026 Filip Garbicz (https://github.com/fgarbicz/tecan_d300e_craft). PolyForm Noncommercial License 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0 - commercial licence: filip.garbicz@gmail.com",
+    "copyright": "Copyright (c) 2026 Filip Garbicz. Free for non-profit use. PolyForm Noncommercial License 1.0.0 — commercial licence: filip.garbicz@gmail.com",
     "resources": { "../../LICENSE": "LICENSE" },
     "icon": [
       "icons/32x32.png",
