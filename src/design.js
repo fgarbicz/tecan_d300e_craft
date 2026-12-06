@@ -1,5 +1,5 @@
 // Spec → protocol, experiment layer and a bench plan. This is the programmable front door used by the CLI
-// (bin/d300craft) and by Claude: one JSON description of an experiment becomes a D300e protocol (.tdd), the
+// (bin/d300craft): one JSON description of an experiment becomes a D300e protocol (.tdd), the
 // experiment file (.craft.json) and a plan covering what to prepare, which cassettes to load with how much,
 // how to seed the cells, and every warning the dispense engine raises.
 //
@@ -206,7 +206,7 @@ function vehicleDmsoByBlock(protocol, meta, computed) {
 
 const WARN_TEXT = { two_normalizations: 'in two normalization groups (two fluid classes): Craft adds both top-ups, but how D300e Control combines them is unverified, so compare these wells in D300e Control', no_stock: 'a drug has no stock concentration', unknown_fluid: 'a well names a fluid that is not in the protocol', dmso_limit: 'DMSO above the plate limit', below_min_volume: 'below the smallest drop (lower top concentration or use a diluted stock)', above_max_volume: 'above 10 µL per fluid per well', no_solution: 'concentrations cannot be reached', above_stock: 'requested ≥ stock concentration' };
 
-/** The plan as Markdown, for people (and for Claude to show). */
+/** The plan as Markdown, for people. */
 export function planMarkdown(plan, { files = [] } = {}) {
   const L = [];
   L.push(`# ${plan.name || 'D300e experiment'} — plan`, '');

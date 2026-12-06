@@ -50,11 +50,11 @@ dl.gloss dd{margin:2px 0 0 0;color:var(--ink)}
 <body><div class="doc">
 
 <section class="cover">
-  <div class="kicker">User manual · version 0.5.0</div>
+  <div class="kicker">User manual · version 0.5.1</div>
   <h1>Tecan D300 Craft</h1>
   <p class="lead">Design drug-printing experiments for the Tecan D300e digital dispenser on a Mac, Windows or Linux computer: doses, plates, cell lines, the cassettes to load, and — after the plate read — viability and synergy.</p>
   <img src="shots/24.webp" alt="Craft after the experiment wizard: a randomized 384-well plate and the cassette loading drawing">
-  <p class="meta">2026-12-02 · Screens shown: Craft 0.5.0. The guided tour is also available as an interactive page (<code>demo.html</code>) and a video (<code>tecan-d300-craft-tour.mp4</code>).</p>
+  <p class="meta">2026-12-06 · Screens shown: Craft 0.5.1. The guided tour is also available as an interactive page (<code>demo.html</code>) and a video (<code>tecan-d300-craft-tour.mp4</code>).</p>
 </section>
 
 <section class="toc">
@@ -67,7 +67,7 @@ dl.gloss dd{margin:2px 0 0 0;color:var(--ink)}
     <li>At the D300e</li>
     <li>Editing plates by hand</li>
     <li>Results, synergy and Excel</li>
-    <li>Command line and Claude</li>
+    <li>Command line</li>
     <li>What has been checked against D300e Control</li>
     <li>Troubleshooting</li>
   </ol>
@@ -196,20 +196,20 @@ solution split across two cassettes). Not yet checked for runs that also use D4+
   <li>Paste each plate's values in the Results tab, copied from the plate reader's Excel export (row and column labels are fine). One paste per plate; switch plates in the list on the left.</li>
   <li>% of vehicle uses the wells with DMSO only on the same plate and cell line; mark medium-only wells as <b>blank</b> in Annotate to subtract background.</li>
   <li>Bliss excess (shown in the app) is how much more the pair kills than expected if the two drugs acted independently.</li>
-  <li><b>Chou–Talalay</b> (shown in the app): each drug alone is fitted to the median-effect equation, using the doses with 10–90 % effect (m, Dm and r are listed; r below 0.90 means a poor fit — check the single-agent data; CompuSyn fits every dose, and that fit is in the Excel file for comparison). Each combination gets a combination index, CI = d<sub>A</sub>/D<sub>x,A</sub> + d<sub>B</sub>/D<sub>x,B</sub>, where D<sub>x</sub> is the dose of the drug alone that gives the same effect: CI &lt; 1 synergy, about 1 additive, &gt; 1 antagonism. Figures: CI matrix (faded with a dashed outline = D<sub>x</sub> extrapolated beyond the doses tested alone; not counted in the summary), isobologram at 50, 75 and 90 % effect (dashed line = additive; the combination's own curve below it = synergy), normalized isobologram and Fa–CI plot. CI is unreliable where the effect is near 0 or 100 %: mark blank wells so that the background is subtracted.</li>
+  <li><b>Chou–Talalay</b> (shown in the app): each drug alone is fitted to the median-effect equation, using the doses with 10–90 % effect (m, Dm and r are listed; r below 0.90 means a poor fit — check the single-agent data; CompuSyn fits every dose, and that fit is in the Excel file for comparison). Each combination gets a combination index, CI = d<sub>A</sub>/D<sub>x,A</sub> + d<sub>B</sub>/D<sub>x,B</sub>, where D<sub>x</sub> is the dose of the drug alone that gives the same effect: CI &lt; 1 synergy, about 1 additive, &gt; 1 antagonism. Figures: CI matrix, isobologram at 50, 75 and 90 % effect (dashed line = additive; the combination's own curve below it = synergy), normalized isobologram and Fa–CI plot (Y-axis: log<sub>10</sub> CI; five colour categories: antagonism, slight antagonism, nearly additive, slight synergy, synergy). Points whose D<sub>x</sub> falls beyond the doses tested alone ("extrapolated") are shown in the figures and noted in the hover tooltip; they are not counted in the summary statistics. CI is unreliable where the effect is near 0 or 100 %: mark blank wells so that the background is subtracted.</li>
   <li>For ZIP, HSA and Loewe, <b>Save package</b> writes the data in SynergyFinder's format with an R script; <b>Save + render</b> also runs it (desktop app, needs the <code>synergyfinder</code> conda environment).</li>
   <li><b>Export Excel</b>: one row per well (plate, well, cell line, role, every drug's concentration in its unit, DMSO %, raw signal, % of vehicle), replicate statistics per condition, the Bliss table, and Chou–Talalay CI with the median-effect fits.</li>
 </ul>
 <div class="callout">The analysis — Bliss and Chou–Talalay alike — is checked by Craft's own tests (known-answer data), not against another analysis program such as CompuSyn. Check your first analysis against a hand calculation before relying on it.</div>
 
-<h2>8. Command line and Claude</h2>
+<h2>8. Command line</h2>
 <p>The repository contains a command-line version of the designer (needs Node.js 20 or newer). It turns a short JSON description into the protocol, the experiment file and a bench plan in Markdown:</p>
 <pre>bin/d300craft example &gt; spec.json        # an example to edit
 bin/d300craft design spec.json --out experiments/my-run
 bin/d300craft plan my-run.tdd             # plan for any protocol
 bin/d300craft check my-run.tdd            # warnings only
 bin/d300craft dosemap my-run.tdd          # dose map (SVG)</pre>
-<p>A spec can give doses as <code>"top": "10 µM", "bottom": "0.1 nM", "levels": 10</code> or with a <code>"dilution": "1:3"</code>, a unit per drug (<code>"unit": "nM"</code>), diluted stocks (on by default) and <code>"randomize": "cellLine"</code>. Claude uses the same tool through the <code>d300-plate-design</code> skill, so you can ask it to "design synergy plates for these drugs on these cells".</p>
+<p>A spec can give doses as <code>"top": "10 µM", "bottom": "0.1 nM", "levels": 10</code> or with a <code>"dilution": "1:3"</code>, a unit per drug (<code>"unit": "nM"</code>), diluted stocks (on by default) and <code>"randomize": "cellLine"</code>.</p>
 
 <h2>9. What has been checked against D300e Control</h2>
 <p>Every behaviour was compared with D300e Control 4.0.1 running in simulation mode on a Windows computer, never on a physical run.</p>

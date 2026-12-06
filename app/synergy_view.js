@@ -91,9 +91,19 @@ export async function exportFigure(svg, name, format, save) {
 }
 
 // ---------- Chou–Talalay: CI matrix, isobolograms, Fa–CI plot ----------
-// Okabe–Ito colours (colour-blind safe) for the 50 / 75 / 90 % effect levels; CI classes red / grey / blue.
+// Okabe–Ito colours (colour-blind safe) for the 50 / 75 / 90 % effect levels.
 const LEVELS = [{ fa: 0.5, color: '#0072B2' }, { fa: 0.75, color: '#E69F00' }, { fa: 0.9, color: '#D55E00' }];
-const CI_COL = (ci) => (ci < 0.9 ? '#b2182b' : ci > 1.1 ? '#2166ac' : '#7a7a7a');
+// 5-category CI colour scheme based on log10(CI), matching the reference figure.
+// Thresholds: antagonism ≥0.08, slight antagonism [0.04,0.08), nearly additive [-0.05,0.04),
+// slight synergy [-0.07,-0.05), synergy <-0.07.
+const CI_COL = (ci) => {
+  const lci = Math.log10(ci);
+  if (lci >= 0.08)  return '#b2182b';   // antagonism
+  if (lci >= 0.04)  return '#f4a582';   // slight antagonism
+  if (lci >= -0.05) return '#bababa';   // nearly additive
+  if (lci >= -0.07) return '#92c5de';   // slight synergy
+  return '#2166ac';                      // synergy
+};
 const fmtN = (v) => (v == null || !Number.isFinite(v) ? '–' : Math.abs(v) >= 1000 || Math.abs(v) < 0.01 ? v.toExponential(2) : +v.toPrecision(3) + '');
 
 /** The Chou–Talalay entry of analyze().chou for a synergyMatrices() matrix (same cell line and drug pair). */
@@ -111,7 +121,7 @@ export function ciHeatmapSvg(m, ch, { limit = 4 } = {}) {
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system, Helvetica, Arial, sans-serif">`;
   s += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
   s += `<text x="${left}" y="18" font-size="13" font-weight="600" fill="#1d2433">${escX(m.cellLine)} · ${escX(m.drugA)} × ${escX(m.drugB)}</text>`;
-  s += `<text x="${left}" y="34" font-size="11" fill="#5b6475">Combination index, Chou–Talalay (red = synergy, CI &lt; 1; faded = extrapolated)</text>`;
+  s += `<text x="${left}" y="34" font-size="11" fill="#5b6475">Combination index, Chou–Talalay (red = synergy, CI &lt; 1)</text>`;
   bs.forEach((cb, i) => {
     s += `<text x="${left - 6}" y="${top + i * cell + cell / 2 + 4}" font-size="10" text-anchor="end" fill="#333">${short(cb)}</text>`;
     as.forEach((ca, j) => {
@@ -132,9 +142,9 @@ export function ciHeatmapSvg(m, ch, { limit = 4 } = {}) {
 }
 
 // shared frame for the x–y plots: returns { s, X, Y, close }
-function plotFrame({ W = 360, H = 330, title, subtitle, xlab, ylab, xmax, ymax, xticks, yticks, xfmt = short, yfmt = short }) {
+function plotFrame({ W = 360, H = 330, title, subtitle, xlab, ylab, xmax, ymax, ymin = 0, xticks, yticks, xfmt = short, yfmt = short }) {
   const l = 58, r = 16, t = 46, b = 46, pw = W - l - r, ph = H - t - b;
-  const X = (v) => l + (v / xmax) * pw, Y = (v) => t + ph - (v / ymax) * ph;
+  const X = (v) => l + (v / xmax) * pw, Y = (v) => t + ph - ((v - ymin) / (ymax - ymin)) * ph;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system, Helvetica, Arial, sans-serif">`;
   s += `<rect width="${W}" height="${H}" fill="#ffffff"/><defs><clipPath id="pc${W}${H}${Math.round(xmax * 1e6)}"><rect x="${l}" y="${t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
   s += `<text x="${l}" y="18" font-size="13" font-weight="600" fill="#1d2433">${escX(title)}</text><text x="${l}" y="34" font-size="11" fill="#5b6475">${subtitle}</text>`;
@@ -191,30 +201,49 @@ export function normalizedIsobologramSvg(m, ch) {
     xlab: `${escX(m.drugA)}: d / Dx`, ylab: `${escX(m.drugB)}: d / Dx`, xmax: lim, ymax: lim, xticks: ticks, yticks: ticks, W: 330 });
   let s = F.s + `<line x1="${F.X(1)}" y1="${F.Y(0)}" x2="${F.X(0)}" y2="${F.Y(1)}" stroke="#1d2433" stroke-width="1.3" stroke-dasharray="5 4"/>`;
   for (const p of pts) {
-    const out = p.xA > lim || p.xB > lim, x = F.X(Math.min(p.xA, lim)), y = F.Y(Math.min(p.xB, lim)), open = out || p.extrapolated;
-    s += `<circle cx="${x}" cy="${y}" r="3.6" fill="${open ? '#fff' : CI_COL(p.ci)}" stroke="${CI_COL(p.ci)}" stroke-width="${open ? 1.3 : 0.8}" fill-opacity="0.85"${p.extrapolated ? ' stroke-opacity="0.6"' : ''}><title>${escX(`${m.drugA} ${short(p.concA)} + ${m.drugB} ${short(p.concB)}: Fa ${p.fa.toFixed(3)}, CI ${p.ci.toFixed(3)} — ${p.interpretation}${p.extrapolated ? ' (extrapolated)' : ''}${out ? ' (off scale)' : ''}`)}</title></circle>`;
+    const out = p.xA > lim || p.xB > lim, x = F.X(Math.min(p.xA, lim)), y = F.Y(Math.min(p.xB, lim));
+    s += `<circle cx="${x}" cy="${y}" r="3.6" fill="${out ? '#fff' : CI_COL(p.ci)}" stroke="${CI_COL(p.ci)}" stroke-width="${out ? 1.3 : 0.5}" fill-opacity="0.85"><title>${escX(`${m.drugA} ${short(p.concA)} + ${m.drugB} ${short(p.concB)}: Fa ${p.fa.toFixed(3)}, CI ${p.ci.toFixed(3)} — ${p.interpretation}${p.extrapolated ? ' (extrapolated)' : ''}${out ? ' (off scale)' : ''}`)}</title></circle>`;
   }
   return s + legendCI(F) + '</svg>';
 }
 
-/** Fa–CI plot (Chou–Talalay plot): CI of every combination against the effect it produced. */
+/** Fa–CI plot (Chou–Talalay plot): log10(CI) of every combination against the effect it produced. */
 export function faCiSvg(m, ch) {
-  const pts = ch.points.filter((p) => p.ci != null);
-  const ymax = Math.max(1.5, Math.min(5, Math.max(0, ...pts.map((p) => p.ci)) * 1.1));
-  const F = plotFrame({ title: `${m.cellLine} · ${m.drugA} × ${m.drugB}`, subtitle: 'Fa–CI plot (CI &lt; 1 synergy, &gt; 1 antagonism)',
-    xlab: 'Fa (fraction affected)', ylab: 'Combination index', xmax: 1, ymax, xticks: [0, 0.2, 0.4, 0.6, 0.8, 1], yticks: niceTicks(ymax, 5), W: 330 });
-  let s = F.s + `<rect x="${F.X(0)}" y="${F.Y(1.1)}" width="${F.X(1) - F.X(0)}" height="${F.Y(0.9) - F.Y(1.1)}" fill="#f1f2f4"/>`;
-  s += `<line x1="${F.X(0)}" x2="${F.X(1)}" y1="${F.Y(1)}" y2="${F.Y(1)}" stroke="#1d2433" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  const pts = ch.points.filter((p) => p.ci != null && p.ci > 0);
+  const logci = pts.map((p) => Math.log10(p.ci)).filter(Number.isFinite);
+  const rawMax = logci.length ? Math.max(...logci) : 1;
+  const rawMin = logci.length ? Math.min(...logci) : -1;
+  const ymax = Math.min(3, Math.max(0.5, Math.ceil((rawMax + 0.1) * 10) / 10));
+  const ymin = Math.max(-3, Math.min(-0.5, Math.floor((rawMin - 0.1) * 10) / 10));
+  const yticks = []; for (let v = Math.ceil(ymin); v <= Math.floor(ymax); v++) yticks.push(v);
+  const F = plotFrame({ title: `${m.cellLine} · ${m.drugA} × ${m.drugB}`, subtitle: 'Fa–CI plot (log₁₀ CI: &lt; 0 synergy, &gt; 0 antagonism)',
+    xlab: 'Fa (fraction affected)', ylab: 'Combination index (log₁₀)', xmax: 1, ymax, ymin,
+    xticks: [0, 0.2, 0.4, 0.6, 0.8, 1], yticks, W: 330 });
+  let s = F.s;
+  // Nearly-additive band: log10(CI) ∈ [−0.05, 0.04]
+  s += `<rect x="${F.X(0)}" y="${F.Y(0.04)}" width="${F.X(1) - F.X(0)}" height="${F.Y(-0.05) - F.Y(0.04)}" fill="#f1f2f4"/>`;
+  s += `<line x1="${F.X(0)}" x2="${F.X(1)}" y1="${F.Y(0)}" y2="${F.Y(0)}" stroke="#1d2433" stroke-width="1.2" stroke-dasharray="5 4"/>`;
   for (const p of pts) {
-    const out = p.ci > ymax, open = out || p.extrapolated;
-    s += `<circle cx="${F.X(p.fa)}" cy="${F.Y(Math.min(p.ci, ymax))}" r="3.6" fill="${open ? '#fff' : CI_COL(p.ci)}" stroke="${CI_COL(p.ci)}" stroke-width="${open ? 1.3 : 0.8}" fill-opacity="0.85"${p.extrapolated ? ' stroke-opacity="0.6"' : ''}><title>${escX(`${m.drugA} ${short(p.concA)} + ${m.drugB} ${short(p.concB)}: Fa ${p.fa.toFixed(3)}, CI ${p.ci.toFixed(3)} — ${p.interpretation}${p.extrapolated ? ' (extrapolated)' : ''}`)}</title></circle>`;
+    const lci = Math.log10(p.ci);
+    if (!Number.isFinite(lci)) continue;
+    const clipped = Math.max(ymin, Math.min(ymax, lci));
+    const note = `${m.drugA} ${short(p.concA)} + ${m.drugB} ${short(p.concB)}: Fa ${p.fa.toFixed(3)}, CI ${p.ci.toFixed(3)} (log10 ${lci.toFixed(3)}) — ${p.interpretation}${p.extrapolated ? ' (extrapolated)' : ''}${clipped !== lci ? ' (clipped)' : ''}`;
+    s += `<circle cx="${F.X(p.fa)}" cy="${F.Y(clipped)}" r="3.6" fill="${CI_COL(p.ci)}" stroke="#fff" stroke-width="0.5" fill-opacity="0.85"><title>${escX(note)}</title></circle>`;
   }
   return s + legendCI(F) + '</svg>';
 }
 function legendCI(F) {
-  return [['synergy', '#b2182b'], ['additive', '#7a7a7a'], ['antagonism', '#2166ac'], ['extrapolated', null]].map(([t, c], i) => {
-    const x = F.l + F.pw - 84, y = F.t + 12 + i * 14;
-    return `<circle cx="${x}" cy="${y}" r="3.6" fill="${c || '#fff'}" stroke="${c || '#7a7a7a'}" stroke-width="${c ? 0 : 1.3}"/><text x="${x + 8}" y="${y + 3.5}" font-size="10" fill="#333">${t}</text>`;
+  const cats = [
+    ['antagonism',        '#b2182b'],
+    ['slight antagonism', '#f4a582'],
+    ['nearly additive',   '#bababa'],
+    ['slight synergy',    '#92c5de'],
+    ['synergy',           '#2166ac'],
+  ];
+  return cats.map(([label, color], i) => {
+    const x = F.l + F.pw - 114, y = F.t + 10 + i * 14;
+    return `<circle cx="${x}" cy="${y}" r="3.6" fill="${color}" stroke="#fff" stroke-width="0.5"/>`
+      + `<text x="${x + 8}" y="${y + 3.5}" font-size="9.5" fill="#333">${label}</text>`;
   }).join('');
 }
 

@@ -204,7 +204,7 @@ export function doseMapSvg(protocol, { title = 'Dose map', plates = null, roleOf
   return s + '</svg>';
 }
 
-/** The gradients as data (for the plan / Claude): [{ drug, unit, levels, min, max, foldRange, plates (1-based) }]. */
+/** The gradients as data (for the plan): [{ drug, unit, levels, min, max, foldRange, plates (1-based) }]. */
 export function doseLevels(protocol, { skip = scrapBySignature(protocol), unitOf = null } = {}) {
   return [...drugScales(protocol, { skip, unitOf }).values()].map((sc) => ({
     drug: sc.fluid.name || `Fluid ${sc.fluid.id}`, unit: unitLabel(sc.unit), levels: sc.levels.map((v) => +toDisplay(v, sc.unit).toPrecision(4)),
