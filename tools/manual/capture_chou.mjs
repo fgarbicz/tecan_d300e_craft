@@ -71,7 +71,7 @@ console.log(`target cell: ${TW}×${TH}`);
 
 const normed = pngs.map((p, i) => {
   const out = p.replace('.png', '_n.png');
-  execFileSync('ffmpeg', ['-y','-loglevel','error','-update','1','-i',p,
+  execFileSync('ffmpeg', ['-y','-loglevel','error','-i',p,
     '-vf', `scale=${TW}:${TH}:force_original_aspect_ratio=decrease,pad=${TW}:${TH}:(ow-iw)/2:(oh-ih)/2:white`,
     out]);
   return out;
@@ -80,13 +80,13 @@ const normed = pngs.map((p, i) => {
 // Composite 2×2 (fig0+fig1 / fig2+fig3) → PNG → WebP
 const topRow = join(HERE, 'chou_top.png'), botRow = join(HERE, 'chou_bot.png');
 const tmpPng = join(HERE, 'chou_composite.png');
-execFileSync('ffmpeg', ['-y','-loglevel','error','-i',normed[0],'-i',normed[1],'-filter_complex','hstack=inputs=2','-update','1',topRow]);
+execFileSync('ffmpeg', ['-y','-loglevel','error','-i',normed[0],'-i',normed[1],'-filter_complex','hstack=inputs=2',topRow]);
 if (normed.length >= 4) {
-  execFileSync('ffmpeg', ['-y','-loglevel','error','-i',normed[2],'-i',normed[3],'-filter_complex','hstack=inputs=2','-update','1',botRow]);
+  execFileSync('ffmpeg', ['-y','-loglevel','error','-i',normed[2],'-i',normed[3],'-filter_complex','hstack=inputs=2',botRow]);
   execFileSync('ffmpeg', ['-y','-loglevel','error','-i',topRow,'-i',botRow,
-    '-filter_complex','vstack=inputs=2,scale=1720:-2:flags=lanczos','-update','1',tmpPng]);
+    '-filter_complex','vstack=inputs=2,scale=1720:-2:flags=lanczos',tmpPng]);
 } else {
-  execFileSync('ffmpeg', ['-y','-loglevel','error','-i',topRow,'-vf','scale=1720:-2:flags=lanczos','-update','1',tmpPng]);
+  execFileSync('ffmpeg', ['-y','-loglevel','error','-i',topRow,'-vf','scale=1720:-2:flags=lanczos',tmpPng]);
 }
 execFileSync('cwebp', ['-q','90',tmpPng,'-o',OUT]);
 console.log('→', OUT);

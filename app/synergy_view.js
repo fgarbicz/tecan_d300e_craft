@@ -117,11 +117,11 @@ export function ciHeatmapSvg(m, ch, { limit = 4 } = {}) {
   const cell = 34, left = 78, top = 46, right = 92, bottom = 58;
   const as = m.a.filter((x) => x > 0), bs = [...m.b.filter((x) => x > 0)].reverse();
   const W = left + cell * as.length + right, H = top + cell * bs.length + bottom, L = Math.log2(limit);
-  const color = (v) => lerpColor(RDBU, (-Math.log2(v) + L) / (2 * L));
+  const color = (v) => lerpColor(RDBU, (Math.log2(v) + L) / (2 * L));
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system, Helvetica, Arial, sans-serif">`;
   s += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
   s += `<text x="${left}" y="18" font-size="13" font-weight="600" fill="#1d2433">${escX(m.cellLine)} · ${escX(m.drugA)} × ${escX(m.drugB)}</text>`;
-  s += `<text x="${left}" y="34" font-size="11" fill="#5b6475">Combination index, Chou–Talalay (red = synergy, CI &lt; 1)</text>`;
+  s += `<text x="${left}" y="34" font-size="11" fill="#5b6475">Combination index, Chou–Talalay (blue = synergy, CI &lt; 1)</text>`;
   bs.forEach((cb, i) => {
     s += `<text x="${left - 6}" y="${top + i * cell + cell / 2 + 4}" font-size="10" text-anchor="end" fill="#333">${short(cb)}</text>`;
     as.forEach((ca, j) => {
@@ -258,6 +258,6 @@ export function chouSummaryHtml(ch, esc = escX) {
   const S = ch.summary;
   return `<div class="hint">${fit(ch.drugA, ch.unitA, ch.fitA)}<br>${fit(ch.drugB, ch.unitB, ch.fitB)}<br>`
     + (S.n ? `CI within the single-agent data: ${S.synergistic} synergistic (&lt; 0.9), ${S.additive} nearly additive, ${S.antagonistic} antagonistic (&gt; 1.1); geometric mean ${S.geoMeanCI.toFixed(2)}.` : 'No combination has a CI within the single-agent data.')
-    + (S.extrapolated ? ` ${S.extrapolated} more need doses beyond those tested alone (faded / open): not counted.` : '')
+    + (S.extrapolated ? ` ${S.extrapolated} more need doses beyond those tested alone (faded in CI matrix): not counted.` : '')
     + '</div>';
 }
